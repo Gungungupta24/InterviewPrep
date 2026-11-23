@@ -7,24 +7,38 @@ export const useAuth = ()=>{
     const {user,setUser, loading, setLoading} = context
     const handleLogin = async({email,password})=>{
         setLoading(true)
-        const data = await login({email,password})
+        try{
+            const data = await login({email,password})
+            setUser(data.user)
+        }catch(err){
 
-        setUser(data.user)
+        }finally{
         setLoading(false)
+        }
     }
 
     const handleRegister = async ({username,email,password}) =>{
-        setLoading(trrue)
+        setLoading(true)
+        try{
         const data= await register({username,email,passwod})
         setUser(data.user)
+        }catch(err){
+
+        }finally{
         setLoading(false)
+        }
     }
 
     const handleLogout = async()=>{
         setLoading(true)
+        try{
         const data = await logout()
         setUser(null)
+        }catch(err){
+
+        }finally{
         setLoading(false)
+        }
     }
 
     return {user,loading,handleRegister, handleLogin, handleLogout}
