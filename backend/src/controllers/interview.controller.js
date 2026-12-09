@@ -5,7 +5,15 @@ const interViewReportModel = require("../models/interviewReport.model")
 
 async function generateInterViewReportController(req, res){
 
-    const resumeContent = await (new pdfParse.PDFParse(Uint8Array.from(req.file.buffer))).getText()
+   // const resumeContent = await (new pdfParse.PDFParse(Uint8Array.from(req.file.buffer))).getText()
+   const parser = new pdfParse.PDFParse({
+        data: Uint8Array.from(req.file.buffer),
+        verbosity: 0
+    });
+
+const resumeContent = await parser.getText();
+
+await parser.destroy();
     const {selfDescription, jobDescription} = req.body
 
     const interViewReportByAi = await generateInterviewReport({
@@ -27,7 +35,6 @@ async function generateInterViewReportController(req, res){
         interviewReport
     })
 }
-
 
 
 module.exports = { generateInterViewReportController }

@@ -77,7 +77,7 @@ const interviewReportSchema = new mongoose.Schema({
         min: 0,
         max: 100,
     },
-    techincalQuestions : [technicalQuestionSchema],
+    technicalQuestions : [technicalQuestionSchema],
     behavioralQuestions: [behavioralQuestionSchema],
     skillGaps: [skillGapSchema],
     preparationPlan: [preparationPlanSchema],
