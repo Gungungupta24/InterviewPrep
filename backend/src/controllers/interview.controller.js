@@ -1,7 +1,32 @@
 const pdfParse = require("pdf-parse")
+const mongoose = require("mongoose")
 const generateInterviewReport = require("../services/ai.service")
 const interViewReportModel = require("../models/interviewReport.model")
+const interviewReportModel = require("../models/interviewReport.model")
 
+async function getInterviewReportController(req, res){
+    if(!mongoose.Types.ObjectId.isValid(req.params.interviewId)){
+        return res.status(400).json({
+            message: "Invalid interview report ID."
+        })
+    }
+
+    const interviewReport = await interViewReportModel.findOne({
+        _id: req.params.interviewId,
+        user: req.user.id
+    })
+
+    if(!interviewReport){
+        return res.status(404).json({
+            message: "Interview report not found."
+        })
+    }
+
+    res.status(200).json({
+        message: "Interview report fetched successfully.",
+        interviewReport
+    })
+}
 
 async function generateInterViewReportController(req, res){
 
@@ -36,5 +61,20 @@ await parser.destroy();
     })
 }
 
+/**
+ * @description controller to get all interview reports of logged in user.
+ */
+async function getAllInterviewReportsController(req, res){
+    const interviewReports = await interviewReportMode.find({ user: req.user.id}).sort({createdAt: -1}).select("-resume -selfDescription -jobDescription -_v -techincalQuestions -behavioralQuestions -skillGaps -preparationPlan")
 
-module.exports = { generateInterViewReportController }
+    res.status(200).json({
+        message: "Interview reports fetched successfully",
+        interviewReports
+    })
+}
+
+module.exports = {
+    generateInterViewReportController,
+    getInterviewReportController,
+    getAllInterviewReportsController
+}

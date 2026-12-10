@@ -27,7 +27,9 @@ const interviewReportSchema = z.object({
         day: z.number().describe("The day number in the preparation plan, starting from 1"),
         focus: z.string().describe("The main focus of this day in the preparation plan, e.g. data structures, system design, mock interviews"),
         tasks: z.array(z.string()).describe("List of tasks to be done on this day to follow the preparation plan, e.g. read a specific book")
-    })).length(7).describe("A 7-day, day-wise preparation plan (exactly 7 entries, day 1 to day 7) for the candidate to follow in order to prepare for the interview effectively")
+    })).length(7).describe("A 7-day, day-wise preparation plan (exactly 7 entries, day 1 to day 7) for the candidate to follow in order to prepare for the interview effectively"),
+    title: z.string().describe("The title of the job for which the interview report is generated"),
+
 })
 
 
