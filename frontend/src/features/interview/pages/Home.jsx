@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react'
+import React, { useState, useRef } from 'react'
 import "../style/home.scss"
 import { useInterview } from '../hooks/useInterview.js'
 import { useNavigate } from 'react-router'
@@ -8,41 +8,22 @@ const Home = () => {
     const { loading, generateReport,reports } = useInterview()
     const [ jobDescription, setJobDescription ] = useState("")
     const [ selfDescription, setSelfDescription ] = useState("")
-    const [ selectedResumeName, setSelectedResumeName ] = useState("")
-    const [ submitError, setSubmitError ] = useState("")
     const resumeInputRef = useRef()
 
     const navigate = useNavigate()
 
     const handleGenerateReport = async () => {
-        const resumeFile = resumeInputRef.current?.files?.[ 0 ]
-        setSubmitError("")
+        const resumeFile = resumeInputRef.current.files[ 0 ]
+        const data = await generateReport({ jobDescription, selfDescription, resumeFile })
+        navigate(`/interview/${data._id}`)
+    }
 
-        if (!jobDescription.trim()) {
-            setSubmitError("Please enter the target job description.")
-            return
-        }
-
-        if (!resumeFile && !selfDescription.trim()) {
-            setSubmitError("Upload a PDF or DOCX resume, or provide a self-description.")
-            return
-        }
-
-        if (resumeFile && resumeFile.size > 5 * 1024 * 1024) {
-            setSubmitError("The resume must be 5 MB or smaller.")
-            return
-        }
-
-        try {
-            const report = await generateReport({ jobDescription, selfDescription, resumeFile })
-            navigate(`/interview/${report._id}`)
-        } catch (error) {
-            setSubmitError(
-                error?.response?.data?.message ||
-                error.message ||
-                "Could not generate the interview plan. Please try again."
-            )
-        }
+    if (loading) {
+        return (
+            <main className='loading-screen'>
+                <h1>Loading your interview plan...</h1>
+            </main>
+        )
     }
 
     return (
@@ -98,21 +79,9 @@ const Home = () => {
                                 <span className='dropzone__icon'>
                                     <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="16 16 12 12 8 16" /><line x1="12" y1="12" x2="12" y2="21" /><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3" /></svg>
                                 </span>
-                                <p className='dropzone__title'>{selectedResumeName || 'Click to upload or drag & drop'}</p>
+                                <p className='dropzone__title'>Click to upload or drag &amp; drop</p>
                                 <p className='dropzone__subtitle'>PDF or DOCX (Max 5MB)</p>
-                                <input
-                                    ref={resumeInputRef}
-                                    hidden
-                                    type='file'
-                                    id='resume'
-                                    name='resume'
-                                    accept='.pdf,.docx'
-                                    onChange={(event) => {
-                                        const file = event.target.files?.[0]
-                                        setSelectedResumeName(file?.name || "")
-                                        setSubmitError("")
-                                    }}
-                                />
+                                <input ref={resumeInputRef} hidden type='file' id='resume' name='resume' accept='.pdf,.docx' />
                             </label>
                         </div>
 
@@ -145,15 +114,12 @@ const Home = () => {
                 <div className='interview-card__footer'>
                     <span className='footer-info'>AI-Powered Strategy Generation &bull; Approx 30s</span>
                     <button
-                        type='button'
                         onClick={handleGenerateReport}
-                        className='generate-btn'
-                        disabled={loading}>
+                        className='generate-btn'>
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6z" /></svg>
-                        {loading ? 'Generating your strategy...' : 'Generate My Interview Strategy'}
+                        Generate My Interview Strategy
                     </button>
                 </div>
-                {submitError && <p className='form-error' role='alert'>{submitError}</p>}
             </div>
 
             {/* Recent Reports List */}
