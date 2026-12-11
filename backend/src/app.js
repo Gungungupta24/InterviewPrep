@@ -4,10 +4,21 @@ const cors = require("cors")
 
 const app = express()
 
+// Render sits behind a proxy; needed so secure cookies work in production
+app.set("trust proxy", 1)
+
+// Allowed frontend origins: localhost for development plus the deployed Vercel site.
+// Extra origins can be added with CLIENT_URL (comma-separated) on Render.
+const allowedOrigins = [
+    "http://localhost:5173",
+    "https://interview-prep-ruddy-eta.vercel.app",
+    ...(process.env.CLIENT_URL || "").split(",").map(o => o.trim().replace(/\/$/, "")).filter(Boolean)
+]
+
 app.use(express.json())
 app.use(cookieParser())
 app.use(cors({
-    origin:"http://localhost:5173",
+    origin: allowedOrigins,
     credentials: true
 }))
 
