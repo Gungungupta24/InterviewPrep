@@ -17,7 +17,7 @@ $font-stack:     system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Robot
 // ── Page Shell ───────────────────────────────────────────────────────────────
 .home-page {
     width: 100%;
-    min-height: 100vh;
+    min-height: calc(100vh - 3.5rem);
     background-color: $bg-page;
     color: $text-primary;
     font-family: $font-stack;
@@ -215,9 +215,19 @@ $font-stack:     system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Robot
     cursor: pointer;
     transition: border-color 0.2s, background-color 0.2s;
 
-    &:hover {
+    &:hover,
+    &--active {
         border-color: $accent;
         background-color: rgba($accent, 0.05);
+    }
+
+    &__remove {
+        background: none;
+        border: none;
+        color: $accent-alt;
+        font-size: 0.75rem;
+        cursor: pointer;
+        text-decoration: underline;
     }
 
     &__icon {
@@ -312,11 +322,11 @@ $font-stack:     system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Robot
     font-family: $font-stack;
 
     &:disabled {
-        cursor: wait;
-        opacity: 0.7;
+        cursor: not-allowed;
+        opacity: 0.45;
     }
 
-    &:hover {
+    &:hover:not(:disabled) {
         opacity: 0.9;
     }
 
@@ -326,60 +336,287 @@ $font-stack:     system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Robot
 }
 
 .form-error {
-    margin: 0 1.5rem 1rem;
+    margin: 0.5rem 0 0;
     color: #ff829e;
     font-size: 0.82rem;
     line-height: 1.5;
 }
 
-.recent-reports{
+.recent-reports {
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
     width: 100%;
     max-width: 900px;
 
-    .reports-list{
+    &__header {
         display: flex;
-        gap: 0.75rem;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
         flex-wrap: wrap;
 
-        .report-item{
-            background-color: $bg-card;
-            border: 1px solid $border-color;
-            border-radius: 0.5rem;
-            padding: 1rem;
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            gap: 0.5rem;
-            cursor: pointer;
-            flex-shrink: 0;
+        h2 {
+            font-size: 1.05rem;
+            font-weight: 600;
+        }
+    }
 
-            .match-score {
-                font-size: 0.8rem;
-                font-weight: 600;
-                color: $accent;
-                align-items: flex-start;
+    &__search {
+        background-color: $bg-input;
+        border: 1px solid $border-color;
+        border-radius: 0.4rem;
+        padding: 0.45rem 0.75rem;
+        color: $text-primary;
+        font-family: $font-stack;
+        font-size: 0.85rem;
+        min-width: 220px;
+        outline: none;
+
+        &:focus { border-color: $accent; }
+    }
+
+    &__empty {
+        padding: 1.5rem;
+        text-align: center;
+        font-size: 0.875rem;
+        color: $text-muted;
+        border: 1px dashed $border-color;
+        border-radius: 0.5rem;
+    }
+}
+
+.reports-list {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 0.75rem;
+}
+
+.report-item {
+    height: 100%;
+    background-color: $bg-card;
+    border: 1px solid $border-color;
+    border-radius: 0.5rem;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    color: $text-primary;
+    text-decoration: none;
+    transition: border-color 0.15s, transform 0.15s;
+
+    &:hover {
+        border-color: rgba($accent, 0.5);
+        transform: translateY(-1px);
+    }
+
+    &__top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 0.5rem;
+
+        h3 {
+            font-size: 0.95rem;
+            font-weight: 600;
+            line-height: 1.35;
+        }
+    }
+
+    &__delete {
+        flex-shrink: 0;
+        display: grid;
+        place-items: center;
+        width: 1.75rem;
+        height: 1.75rem;
+        background: none;
+        border: 1px solid transparent;
+        border-radius: 0.35rem;
+        color: $text-muted;
+        cursor: pointer;
+        opacity: 0;
+        transition: opacity 0.15s, color 0.15s, border-color 0.15s;
+
+        &:hover {
+            color: #ff4d4d;
+            border-color: rgba(#ff4d4d, 0.35);
+        }
+    }
+
+    &:hover &__delete,
+    &__delete:focus-visible {
+        opacity: 1;
+    }
+
+    .report-meta {
+        font-size: 0.78rem;
+        color: $text-muted;
+    }
+
+    .report-score {
+        font-size: 0.8rem;
+        font-weight: 600;
+
+        &.score--high { color: #3fb950; }
+        &.score--mid { color: #f5a623; }
+        &.score--low { color: #ff4d4d; }
+    }
+
+    &__progress {
+        margin-top: 0.35rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.72rem;
+        color: $text-muted;
+
+        .bar {
+            flex: 1;
+            height: 4px;
+            border-radius: 2px;
+            background-color: $bg-panel;
+            overflow: hidden;
+
+            span {
+                display: block;
+                height: 100%;
+                background-color: #3fb950;
             }
+        }
+    }
+
+    &--skeleton {
+        height: 96px;
+        background: linear-gradient(90deg, $bg-card 25%, $bg-panel 50%, $bg-card 75%);
+        background-size: 200% 100%;
+        animation: shimmer 1.4s infinite;
+    }
+}
+
+// Touch screens have no hover, so always show the delete button there.
+@media (hover: none) {
+    .report-item__delete { opacity: 1; }
+}
+
+@keyframes shimmer {
+    from { background-position: 200% 0; }
+    to { background-position: -200% 0; }
+}
+
+// ── Generating Screen ─────────────────────────────────────────────────────────
+.generating {
+    min-height: calc(100vh - 3.5rem);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    padding: 2rem 1.5rem;
+    background-color: $bg-page;
+    color: $text-primary;
+    font-family: $font-stack;
+    text-align: center;
+
+    h1 {
+        font-size: 1.4rem;
+        font-weight: 700;
+        margin-top: 0.75rem;
+    }
+
+    &__hint {
+        font-size: 0.875rem;
+        color: $text-muted;
+    }
+
+    &__steps {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        margin-top: 1.5rem;
+        text-align: left;
+    }
+
+    &__step {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        font-size: 0.9rem;
+        color: $text-muted;
+        transition: color 0.3s;
+
+        &.is-active { color: $text-primary; font-weight: 500; }
+        &.is-done { color: lighten($text-muted, 10%); }
+    }
+
+    &__marker {
+        width: 1.5rem;
+        height: 1.5rem;
+        flex-shrink: 0;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        font-size: 0.7rem;
+        font-weight: 700;
+        border: 1px solid $border-color;
+
+        .is-active & {
+            border-color: $accent;
+            color: $accent;
+            box-shadow: 0 0 0 4px rgba($accent, 0.12);
+        }
+
+        .is-done & {
+            border-color: #3fb950;
+            background-color: rgba(#3fb950, 0.12);
+            color: #3fb950;
         }
     }
 }
 
+// ── Responsive ────────────────────────────────────────────────────────────────
+@media (max-width: 768px) {
+    .home-page {
+        padding: 2rem 1rem;
+        justify-content: flex-start;
+    }
 
-// ── Page Footer ───────────────────────────────────────────────────────────────
-.page-footer {
-    display: flex;
-    gap: 1.5rem;
+    .page-header h1 {
+        font-size: 1.6rem;
+    }
 
-    a {
-        font-size: 0.8rem;
-        color: $text-muted;
-        text-decoration: none;
-        transition: color 0.2s;
+    .interview-card {
+        &__body {
+            flex-direction: column;
+            min-height: unset;
+        }
 
-        &:hover {
-            color: $text-primary;
+        &__footer {
+            flex-direction: column-reverse;
+            align-items: stretch;
+            gap: 0.75rem;
+            text-align: center;
+
+            .generate-btn { justify-content: center; }
         }
     }
+
+    .panel-divider {
+        width: auto;
+        height: 1px;
+    }
+
+    .panel--left .panel__textarea {
+        min-height: 200px;
+    }
+
+    .recent-reports__search {
+        width: 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .report-item--skeleton { animation: none; }
+    .report-item:hover { transform: none; }
 }

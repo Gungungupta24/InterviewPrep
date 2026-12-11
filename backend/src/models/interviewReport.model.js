@@ -64,6 +64,22 @@ const preparationPlanSchema = new mongoose.Schema({
     }]
 })
 
+// Extra mock-interview questions, generated in batches on demand (kept apart from the report's own questions).
+const mockQuestionSchema = new mongoose.Schema({
+    type: {
+        type: String,
+        enum: ["technical", "behavioral"],
+        required: true
+    },
+    question: { type: String, required: true },
+    intention: { type: String, required: true },
+    answer: { type: String, required: true },
+    practiced: { type: Boolean, default: false },
+    batch: { type: Number, default: 1 }
+},{
+    timestamps: { createdAt: true, updatedAt: false }
+})
+
 const interviewReportSchema = new mongoose.Schema({
     jobDescription:{
         type: String,
@@ -91,6 +107,23 @@ const interviewReportSchema = new mongoose.Schema({
     title:{
         type: String,
         required: [true, "Job title is required"]
+    },
+    // Checklist state. Keys: "d<day>-t<taskIndex>" for roadmap tasks,
+    // "technical-<i>" / "behavioral-<i>" for questions practiced.
+    progress: {
+        completedTasks: { type: [String], default: [] },
+        practicedQuestions: { type: [String], default: [] }
+    },
+    // Last generated tailored resume. Large, so only loaded when asked for.
+    resumeHtml: {
+        type: String,
+        select: false
+    },
+    // Mock interview question bank. Only loaded by the mock-question endpoints.
+    mockQuestions: {
+        type: [mockQuestionSchema],
+        default: [],
+        select: false
     }
 },{
     timestamps: true
