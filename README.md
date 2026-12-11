@@ -92,7 +92,14 @@ npx puppeteer browsers install chrome
 
 ### 2. Configure the backend
 
-Create `backend/.env`:
+Copy the example file and fill in your values:
+
+```bash
+cd backend
+cp .env.example .env
+```
+
+`backend/.env` needs:
 
 ```env
 MONGO_URI=mongodb+srv://<user>:<password>@<cluster>/<database>
