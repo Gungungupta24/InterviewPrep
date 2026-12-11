@@ -3,10 +3,14 @@ const bcrypt = require("bcryptjs")
 const jwt = require("jsonwebtoken")
 const tokenBlacklistModel = require("../models/blacklist.model")
 
+const isProduction = process.env.NODE_ENV === "production"
+
+// Frontend (Vercel) and backend (Render) are on different sites, so in production
+// the cookie must be SameSite=None + Secure or the browser will not send it back.
 const cookieOptions = {
     httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
+    sameSite: isProduction ? "none" : "lax",
+    secure: isProduction,
     maxAge: 24 * 60 * 60 * 1000
 }
 
@@ -109,7 +113,7 @@ async function logoutUserController(req, res){
     if(token){
         await tokenBlacklistModel.create({token})
     }
-    res.clearCookie("token")
+    res.clearCookie("token", { httpOnly: cookieOptions.httpOnly, sameSite: cookieOptions.sameSite, secure: cookieOptions.secure })
     res.status(200).json({
         message: "user logged out successfully"
     })
