@@ -1,6 +1,6 @@
 # InterviewPrep: AI Interview Plans
 
-**[Live Project Link](https://interviewprep-gg.vercel.app/)**
+**[Live Demo](https://interviewprep-gg.vercel.app/)**
 
 A full-stack web app that turns a job description and your resume into a personalised interview preparation plan, then lets you practise with an AI-graded mock interview.
 
