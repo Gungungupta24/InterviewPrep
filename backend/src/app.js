@@ -45,4 +45,7 @@ app.use((err, req, res, next) => {
     })
 })
 
+app.get("/", (req, res) => {
+    res.send("Backend server is running successfully!");
+});
 module.exports = app
