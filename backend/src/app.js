@@ -11,7 +11,7 @@ app.set("trust proxy", 1)
 // Extra origins can be added with CLIENT_URL (comma-separated) on Render.
 const allowedOrigins = [
     "http://localhost:5173",
-    "https://interview-prep-ruddy-eta.vercel.app",
+    "https://interviewprep-gg.vercel.app",
     ...(process.env.CLIENT_URL || "").split(",").map(o => o.trim().replace(/\/$/, "")).filter(Boolean)
 ]
 
